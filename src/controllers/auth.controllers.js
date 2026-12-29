@@ -20,13 +20,13 @@ async function registerUserController(req , res ){
 
     const isUserAlreadyExist = await userModel.findOne({ 
         $or : [{ username }, { email }]
-    })
+    });
 
 
     if(isUserAlreadyExist){
         return res.status(400).json({
             message: "Account already exists with this username or email"
-        })
+        });
     }
 
     const hash = await bcrypt.hash(password , 10);
@@ -41,7 +41,7 @@ async function registerUserController(req , res ){
         {id: user._id, username: user.username },
         process.env.JWT_SECRET,
         {expiresIN: "1d"}
-    )
+    );
 
     res.cookie("token", token)
 
@@ -62,8 +62,22 @@ async function registerUserController(req , res ){
  * @description login a user , expects email and password in the request body.
  * @access Public
  */
+async function loginUserController(req , res ){
+    const { email , password } = req.body;
 
 
+    const user = await userModel.findOne({ email })
+
+    if( !user) {
+        return res.status(400).json({
+            message: "Invalid email or password"
+        })
+    }
+
+    const isPasswordValid = await bcrypt.compare(password , user.password)
+
+
+}
 
 
 
