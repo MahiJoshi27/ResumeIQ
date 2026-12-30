@@ -76,13 +76,34 @@ async function loginUserController(req , res ){
 
     const isPasswordValid = await bcrypt.compare(password , user.password)
 
+    if(!isPasswordValid){
+        return res.status(400).json({
+            message: "Invalid email or password"
+
+    })
+}
+
+const token = jwt.sign(
+        {id: user._id, username: user.username },
+        process.env.JWT_SECRET,
+        {expiresIN: "1d"}
+    );
+
+res.cookie("token", token)
+
+    res.status(201).json({
+        message : "User LoggedIn successfully" ,
+        user : {
+            id: user._id,
+            username: user.username,
+            email: user.email 
+        }
+    })
 
 }
 
 
-
-
-
 module.exports = {
     registerUserController,
+    loginUserController
 }
